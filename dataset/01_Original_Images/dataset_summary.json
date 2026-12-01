@@ -1,0 +1,17 @@
+{
+  "Healthy": {
+    "train": 30,
+    "test": 25,
+    "total": 55
+  },
+  "Early_Blight": {
+    "train": 30,
+    "test": 25,
+    "total": 55
+  },
+  "Late_Blight": {
+    "train": 30,
+    "test": 25,
+    "total": 55
+  }
+}

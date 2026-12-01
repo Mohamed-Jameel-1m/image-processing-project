@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>مشروع معالجة الصور الرقمية (Image Processing) — التعزيز والفلترة وتدريب النموذج</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 13mm 14mm 16mm 14mm;
+    @bottom-right {
+      content: "مشروع Image Processing — تعزيز الصور (Augmentation) والترشيح (Filtering) وتدريب النماذج";
+      font-family: 'Dubai', 'Segoe UI', Tahoma, sans-serif;
+      font-size: 8.3pt;
+      color: #64748b;
+      direction: rtl;
+      white-space: nowrap;
+      border-top: 1px solid #cbd5e1;
+      padding-top: 4px;
+    }
+    @bottom-center {
+      content: "";
+      border-top: 1px solid #cbd5e1;
+      padding-top: 4px;
+    }
+    @bottom-left {
+      content: "صفحة " counter(page) " من " counter(pages);
+      font-family: 'Dubai', 'Segoe UI', Tahoma, sans-serif;
+      font-size: 8.3pt;
+      color: #64748b;
+      direction: rtl;
+      white-space: nowrap;
+      border-top: 1px solid #cbd5e1;
+      padding-top: 4px;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Dubai', 'Segoe UI', Tahoma, Arial, sans-serif;
+    font-size: 10.6pt;
+    line-height: 1.65;
+    color: #1e293b;
+    background: #ffffff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Header Banner */
+  .doc-header {
+    background: linear-gradient(135deg, #0f3d3e 0%, #17595f 100%);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 18px 22px 16px;
+    margin-bottom: 14px;
+    border-bottom: 4px solid #c99a45;
+    text-align: center;
+  }
+
+  .doc-kicker {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    color: #f4e6c1;
+    font-size: 9.2pt;
+    font-weight: 500;
+    padding: 2px 14px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+
+  .doc-title {
+    font-size: 17.5pt;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 5px;
+  }
+
+  .doc-subtitle {
+    font-size: 9.9pt;
+    color: #d9eef0;
+  }
+
+  /* KPI Strip */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+    break-inside: avoid;
+  }
+
+  .kpi-card {
+    background: #f8fbfb;
+    border: 1px solid #cde0e1;
+    border-top: 3px solid #0f3d3e;
+    border-radius: 8px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+
+  .kpi-card.highlight {
+    background: #eefaf8;
+    border-color: #8fd3ca;
+    border-top-color: #0f766e;
+  }
+
+  .kpi-val {
+    font-size: 15pt;
+    font-weight: 700;
+    color: #0f3d3e;
+    line-height: 1.2;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  .kpi-card.highlight .kpi-val {
+    color: #0f766e;
+  }
+
+  .kpi-lbl {
+    font-size: 8.8pt;
+    color: #475569;
+    margin-top: 2px;
+    font-weight: 600;
+  }
+
+  /* Section Banner */
+  .section-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f1f6f6;
+    border: 1px solid #cde0e1;
+    border-right: 5px solid #0f3d3e;
+    border-radius: 7px;
+    padding: 7px 14px;
+    margin: 15px 0 9px;
+    break-after: avoid;
+  }
+
+  .section-badge {
+    background: #0f3d3e;
+    color: #f6e7c1;
+    font-size: 8.8pt;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+
+  .section-banner h2 {
+    font-size: 12.5pt;
+    font-weight: 700;
+    color: #0f3d3e;
+  }
+
+  .sub-title-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 6px;
+    padding-bottom: 3px;
+    border-bottom: 1.5px dashed #cbd5e1;
+    break-after: avoid;
+  }
+
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    background: #c99a45;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 9.5pt;
+    flex-shrink: 0;
+  }
+
+  .sub-title-card h3 {
+    font-size: 11.3pt;
+    font-weight: 700;
+    color: #13464b;
+  }
+
+  p.lead-text {
+    font-size: 10.4pt;
+    color: #334155;
+    text-align: justify;
+    margin-bottom: 8px;
+  }
+
+  code.inline, .ltr-token {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 9pt;
+    background: #eef4f5;
+    color: #0f4c5c;
+    border: 1px solid #d4e3e6;
+    border-radius: 4px;
+    padding: 0px 5px;
+    line-height: 1.4;
+  }
+
+  .doc-header .ltr-token {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff6dc;
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  /* Tables */
+  .table-wrap {
+    margin: 7px 0 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+    break-inside: avoid;
+  }
+
+  table.styled-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.8pt;
+  }
+
+  table.styled-table thead th {
+    background: #0f3d3e;
+    color: #ffffff;
+    font-weight: 700;
+    text-align: right;
+    padding: 7px 10px;
+    border-left: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  table.styled-table thead th:last-child {
+    border-left: none;
+  }
+
+  table.styled-table tbody tr:nth-child(even) {
+    background: #f8fbfb;
+  }
+
+  table.styled-table tbody tr:nth-child(odd) {
+    background: #ffffff;
+  }
+
+  table.styled-table tbody td {
+    padding: 6.5px 10px;
+    border-top: 1px solid #e2e8f0;
+    border-left: 1px solid #e2e8f0;
+    vertical-align: middle;
+    color: #1e293b;
+  }
+
+  table.styled-table tbody td:last-child {
+    border-left: none;
+  }
+
+  td.center, th.center {
+    text-align: center !important;
+  }
+
+  .gain-pill {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    font-weight: 700;
+    font-size: 8.8pt;
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+
+  /* Callout Boxes */
+  .callout-box {
+    background: #f0f9f8;
+    border: 1px solid #99d5cf;
+    border-right: 5px solid #0f766e;
+    border-radius: 8px;
+    padding: 9px 13px;
+    margin: 8px 0 12px;
+    break-inside: avoid;
+  }
+
+  .callout-box.warn {
+    background: #fffbeb;
+    border-color: #fcd34d;
+    border-right-color: #d97706;
+  }
+
+  .callout-title {
+    font-weight: 700;
+    color: #0f524d;
+    font-size: 10.4pt;
+    margin-bottom: 4px;
+  }
+
+  .callout-box.warn .callout-title {
+    color: #92400e;
+  }
+
+  .callout-box ul {
+    padding-right: 18px;
+    margin: 0;
+  }
+
+  .callout-box li {
+    font-size: 9.9pt;
+    margin-bottom: 3px;
+    text-align: justify;
+  }
+
+  /* Figures */
+  .figure-card {
+    background: #f8fafc;
+    border: 1px solid #dce4ec;
+    border-radius: 8px;
+    padding: 8px 10px 7px;
+    margin: 8px auto 12px;
+    text-align: center;
+    break-inside: avoid;
+  }
+
+  .figure-card img {
+    max-width: 98%;
+    max-height: 295px;
+    width: auto;
+    height: auto;
+    border-radius: 4px;
+    border: 1px solid #cbd5e1;
+    display: block;
+    margin: 0 auto 6px;
+  }
+
+  .figure-card.strip img {
+    max-height: 118px;
+  }
+
+  .figure-card.chart {
+    padding: 6px 10px 5px;
+    margin: 6px auto 8px;
+  }
+
+  .figure-card.chart img {
+    max-height: 196px;
+  }
+
+  .figure-caption {
+    font-size: 9.2pt;
+    font-weight: 600;
+    color: #334155;
+    background: #eef3f7;
+    display: inline-block;
+    padding: 2px 12px;
+    border-radius: 999px;
+  }
+
+  .page-break {
+    page-break-before: always;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="doc-header">
+    <div class="doc-kicker">مشروع مقرر معالجة الصور الرقمية <span class="ltr-token" dir="ltr">(Digital Image Processing Project)</span></div>
+    <h1 class="doc-title">تعزيز الصور الرقمية وترشيحها وتأثيرهما على دقة تصنيف أمراض النباتات</h1>
+    <div class="doc-subtitle">
+      دراسة تطبيقية شاملة لـ <span class="ltr-token" dir="ltr">Image Augmentation</span> و <span class="ltr-token" dir="ltr">Image Filtering</span> وتدريب الشبكات العصبية على بيانات <span class="ltr-token" dir="ltr">PlantVillage</span>
+    </div>
+  </header>
+
+  <!-- Summary KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-val">90 &rarr; 540</div>
+      <div class="kpi-lbl">مضاعفة صور التدريب (6&times;)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">5 Filters</div>
+      <div class="kpi-lbl">تقنيات التعزيز المطبّقة</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">69.33%</div>
+      <div class="kpi-lbl">دقة التدريب بالصور الأصلية فقط</div>
+    </div>
+    <div class="kpi-card highlight">
+      <div class="kpi-val">86.67% (+17.34%)</div>
+      <div class="kpi-lbl">الدقة بعد الفلترة والتعزيز</div>
+    </div>
+  </div>
+
+  <!-- Overview & Dataset -->
+  <div class="section-banner" style="margin-top: 6px;">
+    <span class="section-badge">تمهيد</span>
+    <h2>فكرة المشروع ومجموعة البيانات وهيكل المجلدات</h2>
+  </div>
+
+  <p class="lead-text">
+    يهدف هذا المشروع إلى بناء خط معالجة صور متكامل لتشخيص أمراض أوراق البطاطس بالاعتماد على مجموعة بيانات حقيقية من مستودع <code class="inline" dir="ltr">PlantVillage</code> المرجعي، موزعة بالتساوي على 3 فئات: أوراق سليمة <code class="inline" dir="ltr">(Healthy)</code>، واللفحة المبكرة <code class="inline" dir="ltr">(Early Blight)</code>، واللفحة المتأخرة <code class="inline" dir="ltr">(Late Blight)</code>، وذلك لدراسة أثر تقنيات التعزيز <code class="inline" dir="ltr">(Augmentation)</code> والترشيح المكاني <code class="inline" dir="ltr">(Filtering)</code> على كفاءة تعميم نموذج التصنيف.
+  </p>
+
+  <div class="table-wrap">
+    <table class="styled-table">
+      <thead>
+        <tr>
+          <th style="width: 27%;">المجلد / المسار في المشروع</th>
+          <th class="center" style="width: 17%;">عدد الصور</th>
+          <th>المحتوى والغرض التقني</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="inline" dir="ltr">dataset/01_Original_Images/</code></td>
+          <td class="center"><strong>165 صورة</strong><br><small>(90 تدريب + 75 اختبار)</small></td>
+          <td>الصور الأصلية المحمّلة بأبعاد <code class="inline" dir="ltr">256&times;256 RGB</code> مقسّمة مسبقاً لمنع تسرب البيانات <code class="inline" dir="ltr">(Data Leakage)</code> قبل التعزيز.</td>
+        </tr>
+        <tr>
+          <td><code class="inline" dir="ltr">dataset/02_Augmented_Images/</code></td>
+          <td class="center"><strong>450 مولّدة</strong><br><small>(540 مجمّعة)</small></td>
+          <td>يضم مجلد <code class="inline" dir="ltr">By_Technique/</code> (5 مجلدات مستقلة لكل تقنية تعزيز على حدة) ومجلد <code class="inline" dir="ltr">Combined_Training_Set/</code> للتدريب الموسّع.</td>
+        </tr>
+        <tr>
+          <td><code class="inline" dir="ltr">dataset/03_Filtered_Images/</code></td>
+          <td class="center"><strong>165 مرشّحة</strong><br><small>+ عينات مقارنة</small></td>
+          <td>الصور المعالجة بفلتر المتوسط المختار <code class="inline" dir="ltr">Selected_Average_LowPass/</code> مع عينات المقارنة لباقي الفلاتر.</td>
+        </tr>
+        <tr>
+          <td><code class="inline" dir="ltr">src/</code> &amp; <code class="inline" dir="ltr">results/</code></td>
+          <td class="center"><strong>4 سكربتات + نماذج</strong></td>
+          <td>أكواد التنفيذ بلغة <code class="inline" dir="ltr">Python</code>، ولوحات العينات المطبوعة، والرسوم البيانية، والنماذج المدربة بصيغة <code class="inline" dir="ltr">.joblib</code>، وسجل <code class="inline" dir="ltr">JSON/CSV</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PART 1: IMAGE AUGMENTATION -->
+  <div class="section-banner">
+    <span class="section-badge">الجزء الأول</span>
+    <h2>تعزيز الصور الرقمية <code class="inline" dir="ltr">(1- Image Augmentation)</code></h2>
+  </div>
+
+  <p class="lead-text">
+    تم اختيار وتطبيق <strong>5 تقنيات تعزيز مدروسة</strong> على صور التدريب الأصلية (90 صورة &times; 5 تقنيات = 450 صورة معززة جديدة)، وحُفظ ناتج كل تقنية في مجلد مستقل خاص بها داخل <code class="inline" dir="ltr">dataset/02_Augmented_Images/By_Technique/</code> إلى جانب استخراج عينات مطبوعة لكل نوع.
+  </p>
+
+  <div class="sub-title-card">
+    <span class="step-num">1</span>
+    <h3>التقنيات المختارة وأسباب اعتماد كل تقنية</h3>
+  </div>
+
+  <div class="table-wrap">
+    <table class="styled-table">
+      <thead>
+        <tr>
+          <th style="width: 24%;">تقنية الـ Augmentation</th>
+          <th style="width: 23%;">المعاملات البرمجية</th>
+          <th>السبب العلمي لاختيارها في هذا المشروع</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. الدوران الهندسي</strong><br><code class="inline" dir="ltr">01_Rotation</code></td>
+          <td>زاوية <code class="inline" dir="ltr">&plusmn;25&deg;</code> مع انعكاس الحواف <code class="inline" dir="ltr">BORDER_REFLECT</code></td>
+          <td>أوراق النباتات تُلتقط في الحقل بزوايا ميلان عشوائية؛ فيمنع الدوران حفظ النموذج لاتجاه رأسي ثابت للورقة مع تفادي الحواف السوداء المصطنعة.</td>
+        </tr>
+        <tr>
+          <td><strong>2. القلب الأفقي والرأسي</strong><br><code class="inline" dir="ltr">02_Horizontal_Vertical_Flip</code></td>
+          <td>انعكاس أفقي <code class="inline" dir="ltr">(H)</code> ورأسي <code class="inline" dir="ltr">(V)</code></td>
+          <td>البقع الفطرية متناظرة مكانياً؛ فقد تظهر الإصابة على الجانب الأيمن أو الأيسر من نصل الورقة دون أن يتغير نوع المرض.</td>
+        </tr>
+        <tr>
+          <td><strong>3. تعديل السطوع والتباين</strong><br><code class="inline" dir="ltr">03_Brightness_Contrast</code></td>
+          <td>معامل كسب <code class="inline" dir="ltr">&alpha; &isin; {0.82, 1.22}</code> وإزاحة <code class="inline" dir="ltr">&beta;</code></td>
+          <td>يحاكي التفاوت الطبيعي في شدة الإضاءة الخارجية بين ضوء الشمس المباشر والظل، مما يكسب النموذج ثباتاً ضد تغير الإضاءة.</td>
+        </tr>
+        <tr>
+          <td><strong>4. التقريب والقص المركزي</strong><br><code class="inline" dir="ltr">04_Zoom_Crop</code></td>
+          <td>تقريب بنسبة <code class="inline" dir="ltr">1.2&times;</code> مع استيفاء <code class="inline" dir="ltr">INTER_CUBIC</code></td>
+          <td>يحاكي اختلاف المسافة البؤرية بين الكاميرا والورقة، ويدرب النموذج على تمييز نسيج البقع المرضية عند تكبيرها.</td>
+        </tr>
+        <tr>
+          <td><strong>5. الضوضاء الغاوسية</strong><br><code class="inline" dir="ltr">05_Gaussian_Noise</code></td>
+          <td>توزيع طبيعي <code class="inline" dir="ltr">&mu;=0, &sigma;=14</code></td>
+          <td>يحاكي التشويش الحبيبي الناتج عن مستشعرات كاميرات الهواتف في الإضاءة المنخفضة، فيمنع النموذج من الاعتماد المفرط على البكسلات الشاذة.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout-box warn">
+    <div class="callout-title">لماذا فضّلنا هذه التقنيات الخمس واستبعدنا باقي تقنيات الـ Augmentation الأخرى؟</div>
+    <ul>
+      <li><strong>استبعاد تغيير الصبغة اللونية وعكس الألوان <code class="inline" dir="ltr">(Hue Shift / Color Inversion)</code>:</strong> لأن اللون عنصر تشخيصي جوهري (الأخضر الزاهي للورقة السليمة، البني الحلقي للفحة المبكرة، الداكن المائي للفحة المتأخرة)؛ وتغيير الصبغة يحوّل الورقة السليمة إلى صفراء/بنية فيُفسد صحة التسمية <code class="inline" dir="ltr">(Label Corruption)</code>.</li>
+      <li><strong>استبعاد القص العشوائي الحاجب <code class="inline" dir="ltr">(Random Erasing / Cutout)</code>:</strong> لأن الإصابات المبكرة قد تتركز في بقعة صغيرة واحدة؛ وطمس مربع عشوائي قد يحجب موضع الإصابة بالكامل فتبدو الورقة المصابة وكأنها سليمة.</li>
+      <li><strong>استبعاد التشويه المنظوري الحاد <code class="inline" dir="ltr">(Extreme Shearing)</code>:</strong> لأنه يطمس شكل الحلقات متحدة المركز المميزة لفطر اللفحة المبكرة.</li>
+    </ul>
+  </div>
+
+  <div class="sub-title-card">
+    <span class="step-num">2</span>
+    <h3>عينات مطبوعة من تقنيات الـ Augmentation المطبّقة <code class="inline" dir="ltr">(Printed Samples)</code></h3>
+  </div>
+
+  <div class="figure-card">
+    <img src="../results/samples/augmentation_samples_grid.png" alt="لوحة عينات تقنيات Augmentation">
+    <div class="figure-caption">الشكل (1): مقارنة شاملة للصور الأصلية مقابل مخرجات تقنيات التعزيز الخمس على الفئات الثلاث (Healthy, Early Blight, Late Blight).</div>
+  </div>
+
+  <div class="figure-card strip">
+    <img src="../results/samples/per_technique/sample_01_Rotation.png" alt="عينة فلتر الدوران">
+    <div class="figure-caption">الشكل (2-أ): عينة مستقلة من مجلد <code class="inline" dir="ltr">01_Rotation</code> توضح الحفاظ على حواف الورقة دون أركان سوداء.</div>
+  </div>
+
+  <div class="figure-card strip">
+    <img src="../results/samples/per_technique/sample_03_Brightness_Contrast.png" alt="عينة تعديل السطوع">
+    <div class="figure-caption">الشكل (2-ب): عينة مستقلة من مجلد <code class="inline" dir="ltr">03_Brightness_Contrast</code> توضح محاكاة تغير الإضاءة الحقلية.</div>
+  </div>
+
+  <!-- PART 2: IMAGE FILTERING -->
+  <div class="section-banner">
+    <span class="section-badge">الجزء الثاني</span>
+    <h2>ترشيح الصور الرقمية <code class="inline" dir="ltr">(2- Image Filtering)</code></h2>
+  </div>
+
+  <div class="callout-box">
+    <div class="callout-title">تحديد نوع الفلتر المُعتمد في المشروع:</div>
+    <ul>
+      <li><strong>من حيث المعالجة المكانية / القيم <code class="inline" dir="ltr">(Color / Max / Average)</code>:</strong> تم اختيار <strong>فلتر المتوسط المكاني <code class="inline" dir="ltr">Average Filter (5&times;5 Mean Kernel)</code></strong>.</li>
+      <li><strong>من حيث النطاق الترددي <code class="inline" dir="ltr">(High Pass / Low Pass)</code>:</strong> ينتمي الفلتر المختار إلى فئة <strong>مرشحات التردد المنخفض <code class="inline" dir="ltr">(Low-Pass Filter)</code></strong>، حيث يسمح بمرور المركبات الترددية المنخفضة (المناطق اللونية المتجانسة للأنسجة السليمة والمصابة) ويكبح الترددات العالية الناتجة عن الضوضاء الحبيبية.</li>
+    </ul>
+  </div>
+
+  <div class="figure-card">
+    <img src="../results/samples/filtering_comparison_grid.png" alt="مقارنة الفلاتر المختلفة">
+    <div class="figure-caption">الشكل (3): مقارنة بصرية بين الفلتر المختار <code class="inline" dir="ltr">Average (Low-Pass)</code> وباقي الخيارات (<code class="inline" dir="ltr">High-Pass</code>، <code class="inline" dir="ltr">Max</code>، <code class="inline" dir="ltr">Color</code>).</div>
+  </div>
+
+  <div class="sub-title-card">
+    <span class="step-num">3</span>
+    <h3>التعليل العلمي لاختيار <code class="inline" dir="ltr">Average Filter (Low-Pass)</code> عن باقي الفلاتر</h3>
+  </div>
+
+  <div class="table-wrap">
+    <table class="styled-table">
+      <thead>
+        <tr>
+          <th style="width: 25%;">نوع الفلتر</th>
+          <th style="width: 18%;" class="center">القرار في المشروع</th>
+          <th>التفسير التقني وأثره على صور أوراق النباتات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Average Filter</strong><br><code class="inline" dir="ltr">Low-Pass (5&times;5)</code></td>
+          <td class="center"><span class="gain-pill">الفلتر المُعتمد</span></td>
+          <td>يحسب المتوسط الحسابي لجوار البكسل فيخفف ضوضاء المستشعر العشوائية بكفاءة عالية، مع الإبقاء على التوزيع اللوني للبقع المرضية وحدودها العامة دون طمسها.</td>
+        </tr>
+        <tr>
+          <td><strong>Max Filter</strong><br><code class="inline" dir="ltr">5&times;5 Maximum</code></td>
+          <td class="center">مستبعد للتصنيف</td>
+          <td>يستبدل كل بكسل بأعلى قيمة إضاءة في جواره؛ ما يؤدي إلى تضخيم الضوضاء البيضاء اللامعة وتقليص (تآكل) البقع البنية والداكنة المميزة لمرض اللفحة كما يظهر في الشكل (3).</td>
+        </tr>
+        <tr>
+          <td><strong>High-Pass Filter</strong><br><code class="inline" dir="ltr">Laplacian Edges</code></td>
+          <td class="center">مستبعد كمدخل وحيد</td>
+          <td>يعزل التغيرات الحادة (الحواف والعروق) لكنه يحذف معلومات اللون الأساسي للورقة ويُضخّم الضوضاء عالية التردد بدلاً من كبحها.</td>
+        </tr>
+        <tr>
+          <td><strong>Color Filter</strong><br><code class="inline" dir="ltr">HSV Enhancement</code></td>
+          <td class="center">مساند في الاستخلاص</td>
+          <td>يبرز التباين اللوني لكنه لا يعالج التشويش المكاني بمفرده؛ لذا اعتمدنا <code class="inline" dir="ltr">Average Low-Pass</code> أولاً للتنعيم ثم استخلصنا الهستوجرام اللوني في فضاء <code class="inline" dir="ltr">HSV</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PART 3: TRAINING & COMPARISON -->
+  <div class="section-banner">
+    <span class="section-badge">الجزء الثالث</span>
+    <h2>التدريب وتسجيل الدقة والمقارنة التحليلية <code class="inline" dir="ltr">(3- Training &amp; Comparison)</code></h2>
+  </div>
+
+  <p class="lead-text">
+    تم بناء وتدريب نموذج شبكة عصبية متعددة الطبقات <code class="inline" dir="ltr">MLP Neural Network (Input &rarr; 128 ReLU &rarr; 64 ReLU &rarr; 3 Softmax)</code> باستخدام مُحسِّن <code class="inline" dir="ltr">Adam</code> لمدة <code class="inline" dir="ltr">50 Epochs</code> وبنفس المعاملات تماماً في تجربتين منفصلتين، ثم اختبارهما على نفس مجموعة الاختبار الميدانية غير المرئية (75 صورة بواقع 25 صورة لكل فئة):
+  </p>
+
+  <div class="table-wrap">
+    <table class="styled-table">
+      <thead>
+        <tr>
+          <th>معيار التقييم <code class="inline" dir="ltr" style="background: rgba(255,255,255,0.15); color:#fff; border:none;">(Metric)</code></th>
+          <th class="center">التجربة (1): الصور الأصلية فقط<br><small>(Original Images Only)</small></th>
+          <th class="center">التجربة (2): الأصلية + الفلترة والـ Augmentation<br><small>(Filtered &amp; Augmented)</small></th>
+          <th class="center">مقدار التحسّن<br><small>(Improvement)</small></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>عدد صور التدريب <code class="inline" dir="ltr">(Train Size)</code></strong></td>
+          <td class="center">90 صورة (30 لكل فئة)</td>
+          <td class="center"><strong>540 صورة</strong> (180 لكل فئة)</td>
+          <td class="center"><span class="gain-pill">6&times; Data</span></td>
+        </tr>
+        <tr>
+          <td><strong>عدد صور الاختبار الثابتة <code class="inline" dir="ltr">(Test Size)</code></strong></td>
+          <td class="center">75 صورة غير مرئية</td>
+          <td class="center">75 صورة غير مرئية</td>
+          <td class="center">معيار موحّد</td>
+        </tr>
+        <tr>
+          <td><strong>دقة التدريب <code class="inline" dir="ltr">(Training Accuracy)</code></strong></td>
+          <td class="center">100.00%</td>
+          <td class="center">100.00%</td>
+          <td class="center">—</td>
+        </tr>
+        <tr>
+          <td><strong>دقة الاختبار <code class="inline" dir="ltr">(Test Accuracy)</code></strong></td>
+          <td class="center">69.33%</td>
+          <td class="center"><strong>86.67%</strong></td>
+          <td class="center"><span class="gain-pill">+17.34%</span></td>
+        </tr>
+        <tr>
+          <td><strong>متوسط الدقة الإيجابية <code class="inline" dir="ltr">(Macro Precision)</code></strong></td>
+          <td class="center">71.49%</td>
+          <td class="center"><strong>86.51%</strong></td>
+          <td class="center"><span class="gain-pill">+15.02%</span></td>
+        </tr>
+        <tr>
+          <td><strong>متوسط الاستدعاء <code class="inline" dir="ltr">(Macro Recall)</code></strong></td>
+          <td class="center">69.33%</td>
+          <td class="center"><strong>86.67%</strong></td>
+          <td class="center"><span class="gain-pill">+17.34%</span></td>
+        </tr>
+        <tr>
+          <td><strong>مقياس <code class="inline" dir="ltr">Macro F1-Score</code></strong></td>
+          <td class="center">69.78%</td>
+          <td class="center"><strong>86.52%</strong></td>
+          <td class="center"><span class="gain-pill">+16.74%</span></td>
+        </tr>
+        <tr>
+          <td><strong>فجوة فرط التخصيص <code class="inline" dir="ltr">(Overfitting Gap)</code></strong></td>
+          <td class="center">30.67%</td>
+          <td class="center"><strong>13.33%</strong></td>
+          <td class="center"><span class="gain-pill">-17.34% (أفضل)</span></td>
+        </tr>
+        <tr>
+          <td><strong>قيمة دالة الفقد النهائية <code class="inline" dir="ltr">(Final Loss)</code></strong></td>
+          <td class="center">0.0019</td>
+          <td class="center"><strong>0.0013</strong></td>
+          <td class="center">تقارب أعمق</td>
+        </tr>
+        <tr>
+          <td><strong>زمن التدريب الكلي (50 دورة)</strong></td>
+          <td class="center">0.474 ثانية</td>
+          <td class="center">1.020 ثانية</td>
+          <td class="center">+0.546 ثانية</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Per-class Breakdown -->
+  <div class="sub-title-card">
+    <span class="step-num">4</span>
+    <h3>مقارنة الأداء التفصيلي لكل فئة مرضية على حدة</h3>
+  </div>
+
+  <div class="table-wrap">
+    <table class="styled-table">
+      <thead>
+        <tr>
+          <th>الفئة <code class="inline" dir="ltr" style="background: rgba(255,255,255,0.15); color:#fff; border:none;">(Class)</code></th>
+          <th class="center">Precision (قبل &rarr; بعد)</th>
+          <th class="center">Recall (قبل &rarr; بعد)</th>
+          <th class="center">F1-Score (قبل &rarr; بعد)</th>
+          <th class="center">الصور الصحيحة من 25</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>أوراق سليمة <code class="inline" dir="ltr">(Healthy)</code></strong></td>
+          <td class="center"><code class="inline" dir="ltr">89.47% &rarr; 92.31%</code></td>
+          <td class="center"><code class="inline" dir="ltr">68.00% &rarr; 96.00%</code></td>
+          <td class="center"><code class="inline" dir="ltr">77.27% &rarr; 94.12%</code></td>
+          <td class="center"><code class="inline" dir="ltr">17 &rarr; 24</code></td>
+        </tr>
+        <tr>
+          <td><strong>لفحة مبكرة <code class="inline" dir="ltr">(Early Blight)</code></strong></td>
+          <td class="center"><code class="inline" dir="ltr">67.86% &rarr; 84.62%</code></td>
+          <td class="center"><code class="inline" dir="ltr">76.00% &rarr; 88.00%</code></td>
+          <td class="center"><code class="inline" dir="ltr">71.70% &rarr; 86.27%</code></td>
+          <td class="center"><code class="inline" dir="ltr">19 &rarr; 22</code></td>
+        </tr>
+        <tr>
+          <td><strong>لفحة متأخرة <code class="inline" dir="ltr">(Late Blight)</code></strong></td>
+          <td class="center"><code class="inline" dir="ltr">57.14% &rarr; 82.61%</code></td>
+          <td class="center"><code class="inline" dir="ltr">64.00% &rarr; 76.00%</code></td>
+          <td class="center"><code class="inline" dir="ltr">60.38% &rarr; 79.17%</code></td>
+          <td class="center"><code class="inline" dir="ltr">16 &rarr; 19</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="figure-card chart">
+    <img src="../results/charts/metrics_comparison_bar.png" alt="مقارنة مؤشرات الأداء">
+    <div class="figure-caption">الشكل (4): المقارنة البيانية لمؤشرات الدقة وPrecision وRecall وF1-Score قبل وبعد التعزيز والفلترة.</div>
+  </div>
+
+  <div class="figure-card chart">
+    <img src="../results/charts/training_curves_comparison.png" alt="منحنيات التدريب">
+    <div class="figure-caption">الشكل (5): منحنى تناقص دالة الفقد <code class="inline" dir="ltr">(Loss)</code> وتطور دقة الاختبار عبر 50 دورة تدريبية <code class="inline" dir="ltr">(Epochs)</code>.</div>
+  </div>
+
+  <div class="figure-card chart">
+    <img src="../results/charts/confusion_matrices_comparison.png" alt="مصفوفات الارتباك">
+    <div class="figure-caption">الشكل (6): مصفوفتا الارتباك <code class="inline" dir="ltr">(Confusion Matrices)</code> وتوضحان ارتفاع التصنيفات الصحيحة من 52/75 إلى 65/75 صورة.</div>
+  </div>
+
+  <div class="callout-box">
+    <div class="callout-title">الخلاصة والاستنتاج التحليلي من مقارنة التجربتين:</div>
+    <ul>
+      <li>عانى النموذج المدرَّب على الصور الأصلية فقط من <strong>فرط التخصيص <code class="inline" dir="ltr">(Overfitting)</code></strong> بفجوة بلغت <code class="inline" dir="ltr">30.67%</code> بين التدريب والاختبار، نتيجة محدودية عدد الصور (90 صورة) وثبات زاوية وإضاءة التصوير المعملي.</li>
+      <li>أسهم دمج فلتر المتوسط المنخفض <code class="inline" dir="ltr">(Average Low-Pass Filter)</code> مع تقنيات الـ <code class="inline" dir="ltr">Augmentation</code> الخمس في رفع دقة الاختبار بمقدار <strong><code class="inline" dir="ltr">+17.34%</code></strong> وتقليص الأخطاء الكلية للنصف تقريباً (من 23 خطأ إلى 10 أخطاء فقط من أصل 75 صورة اختبار)، مع زيادة طفيفة لا تتجاوز نصف ثانية في زمن التدريب.</li>
+    </ul>
+  </div>
+
+</body>
+</html>

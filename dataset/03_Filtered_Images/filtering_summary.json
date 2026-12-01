@@ -1,0 +1,8 @@
+{
+  "selected_filter_spatial": "Average Filter (5x5 Mean Kernel)",
+  "selected_filter_frequency": "Low-Pass Filter",
+  "processed_images": {
+    "train_filtered": 90,
+    "test_filtered": 75
+  }
+}

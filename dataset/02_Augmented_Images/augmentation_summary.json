@@ -1,0 +1,12 @@
+{
+  "original_train": 90,
+  "augmented_generated": 450,
+  "combined_total": 540,
+  "per_technique": {
+    "01_Rotation": 90,
+    "02_Horizontal_Vertical_Flip": 90,
+    "03_Brightness_Contrast": 90,
+    "04_Zoom_Crop": 90,
+    "05_Gaussian_Noise": 90
+  }
+}

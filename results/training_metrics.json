@@ -1,0 +1,134 @@
+{
+  "model_architecture": "Multi-Layer Perceptron Neural Network (MLP: Input -> 128 ReLU -> 64 ReLU -> 3 Softmax, Adam Optimizer)",
+  "experiment_1_original_only": {
+    "num_train_images": 90,
+    "num_test_images": 75,
+    "epochs": 50,
+    "training_time_sec": 0.814,
+    "train_accuracy": 100.0,
+    "test_accuracy": 69.33,
+    "precision_macro": 71.49,
+    "recall_macro": 69.33,
+    "f1_macro": 69.78,
+    "final_loss": 0.0019,
+    "overfitting_gap": 30.67,
+    "confusion_matrix": [
+      [
+        17,
+        2,
+        6
+      ],
+      [
+        0,
+        19,
+        6
+      ],
+      [
+        2,
+        7,
+        16
+      ]
+    ],
+    "per_class": {
+      "Healthy": {
+        "precision": 0.8947368421052632,
+        "recall": 0.68,
+        "f1-score": 0.7727272727272727,
+        "support": 25.0
+      },
+      "Early_Blight": {
+        "precision": 0.6785714285714286,
+        "recall": 0.76,
+        "f1-score": 0.7169811320754716,
+        "support": 25.0
+      },
+      "Late_Blight": {
+        "precision": 0.5714285714285714,
+        "recall": 0.64,
+        "f1-score": 0.6037735849056604,
+        "support": 25.0
+      },
+      "accuracy": 0.6933333333333334,
+      "macro avg": {
+        "precision": 0.7149122807017543,
+        "recall": 0.6933333333333334,
+        "f1-score": 0.6978273299028016,
+        "support": 75.0
+      },
+      "weighted avg": {
+        "precision": 0.7149122807017544,
+        "recall": 0.6933333333333334,
+        "f1-score": 0.6978273299028016,
+        "support": 75.0
+      }
+    }
+  },
+  "experiment_2_augmented_and_filtered": {
+    "num_train_images": 540,
+    "num_test_images": 75,
+    "epochs": 50,
+    "training_time_sec": 1.977,
+    "train_accuracy": 100.0,
+    "test_accuracy": 86.67,
+    "precision_macro": 86.51,
+    "recall_macro": 86.67,
+    "f1_macro": 86.52,
+    "final_loss": 0.0013,
+    "overfitting_gap": 13.33,
+    "confusion_matrix": [
+      [
+        24,
+        0,
+        1
+      ],
+      [
+        0,
+        22,
+        3
+      ],
+      [
+        2,
+        4,
+        19
+      ]
+    ],
+    "per_class": {
+      "Healthy": {
+        "precision": 0.9230769230769231,
+        "recall": 0.96,
+        "f1-score": 0.9411764705882353,
+        "support": 25.0
+      },
+      "Early_Blight": {
+        "precision": 0.8461538461538461,
+        "recall": 0.88,
+        "f1-score": 0.8627450980392157,
+        "support": 25.0
+      },
+      "Late_Blight": {
+        "precision": 0.8260869565217391,
+        "recall": 0.76,
+        "f1-score": 0.7916666666666666,
+        "support": 25.0
+      },
+      "accuracy": 0.8666666666666667,
+      "macro avg": {
+        "precision": 0.8651059085841695,
+        "recall": 0.8666666666666666,
+        "f1-score": 0.8651960784313726,
+        "support": 75.0
+      },
+      "weighted avg": {
+        "precision": 0.8651059085841692,
+        "recall": 0.8666666666666667,
+        "f1-score": 0.8651960784313724,
+        "support": 75.0
+      }
+    }
+  },
+  "improvement_delta": {
+    "test_accuracy_gain": 17.34,
+    "f1_macro_gain": 16.74,
+    "overfitting_reduction": 17.34
+  }
+}
